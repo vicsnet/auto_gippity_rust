@@ -105,7 +105,7 @@ mod tests{
                 assert!(true);
             },
             Err(_) =>{
-                assert!(false);;
+                assert!(false);
             }
         }
     }
