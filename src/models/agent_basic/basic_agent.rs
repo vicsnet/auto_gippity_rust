@@ -1,5 +1,5 @@
-use crate::models::generals::llm::Message;
 use crate::models::agent_basic::basic_traits::BasicTraits;
+use crate::models::generals::llm::Message;
 
 #[derive(Debug, PartialEq)]
 pub enum AgentState {
@@ -18,27 +18,27 @@ pub struct BasicAgent {
 }
 
 impl BasicTraits for BasicAgent {
-    fn new(objective: String, position: String) -> Self{
-        Self{
+    fn new(objective: String, position: String) -> Self {
+        Self {
             objective,
             position,
             state: AgentState::Discovery,
-            memory: Vec::from([])
+            memory: Vec::from([]),
         }
     }
-    fn update_state(&mut self, new_state: AgentState){
+    fn update_state(&mut self, new_state: AgentState) {
         self.state = new_state;
     }
-    fn get_objective(&self) -> &String{
+    fn get_objective(&self) -> &String {
         &self.objective
     }
-    fn get_position(&self) -> &String{
+    fn get_position(&self) -> &String {
         &self.position
     }
-    fn get_state(&self) -> &AgentState{
+    fn get_state(&self) -> &AgentState {
         &self.state
     }
-    fn get_memory(&self) -> &Vec<Message>{
+    fn get_memory(&self) -> &Vec<Message> {
         &self.memory
     }
 }

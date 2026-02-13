@@ -1,22 +1,20 @@
-use crate::models::generals::llm::{ Message, ChatCompletion, APIResponse };
+use crate::models::generals::llm::{APIResponse, ChatCompletion, Message};
 use dotenv::dotenv;
 use reqwest::Client;
 use std::env;
 
-use reqwest::header::{ HeaderMap, HeaderValue };
+use reqwest::header::{HeaderMap, HeaderValue};
 
 // Call large language Model
 
-pub async fn call_gpt(messages: Vec<Message>) -> Result<String, Box<dyn std::error::Error + Send>>{
+pub async fn call_gpt(messages: Vec<Message>) -> Result<String, Box<dyn std::error::Error + Send>> {
     dotenv().ok();
     // Extract api key information
 
-    let api_key: String = env
-        ::var("OPEN_AI_KEY")
-        .expect("OPEN_AI_KEY not found in environment varriable");
-    let api_org: String = env
-        ::var("OPEN_AI_ORG")
-        .expect("OPEN_AI_ORG not found in environment varriables");
+    let api_key: String =
+        env::var("OPEN_AI_KEY").expect("OPEN_AI_KEY not found in environment varriable");
+    let api_org: String =
+        env::var("OPEN_AI_ORG").expect("OPEN_AI_ORG not found in environment varriables");
 
     // Confirm endpoint
     let url: &str = "https://api.openai.com/v1/chat/completions";
@@ -25,29 +23,33 @@ pub async fn call_gpt(messages: Vec<Message>) -> Result<String, Box<dyn std::err
     let mut headers = HeaderMap::new();
 
     // Create api key header
-    headers.insert("authorization", HeaderValue::from_str(&format!("Bearer {}", api_key))
-    // .unwrap()
-      .map_err(|e|-> Box<dyn std::error::Error + Send> {Box::new(e)})?
-);
+    headers.insert(
+        "authorization",
+        HeaderValue::from_str(&format!("Bearer {}", api_key))
+            // .unwrap()
+            .map_err(|e| -> Box<dyn std::error::Error + Send> { Box::new(e) })?,
+    );
 
     // Create api org headers
-     headers.insert("OpenAI-Organization", HeaderValue::from_str(api_org.as_str())
-    //  .unwrap()
-      .map_err(|e|-> Box<dyn std::error::Error + Send> {Box::new(e)})?
+    headers.insert(
+        "OpenAI-Organization",
+        HeaderValue::from_str(api_org.as_str())
+            //  .unwrap()
+            .map_err(|e| -> Box<dyn std::error::Error + Send> { Box::new(e) })?,
     );
 
     //  Create Client
     let client = Client::builder()
-     .default_headers(headers)
-     .build()
-    //  .unwrap();
-    .map_err(|e|-> Box<dyn std::error::Error + Send> {Box::new(e)})?;
-    
+        .default_headers(headers)
+        .build()
+        //  .unwrap();
+        .map_err(|e| -> Box<dyn std::error::Error + Send> { Box::new(e) })?;
+
     // Create chat completion
-    let chat_completion: ChatCompletion = ChatCompletion{
+    let chat_completion: ChatCompletion = ChatCompletion {
         model: "gpt-4".to_string(),
         messages,
-        temperature: 0.1
+        temperature: 0.1,
     };
 
     // Troubleshooting
@@ -67,31 +69,27 @@ pub async fn call_gpt(messages: Vec<Message>) -> Result<String, Box<dyn std::err
         .json(&chat_completion)
         .send()
         .await
-        .map_err(|e|-> Box<dyn std::error::Error + Send> {Box::new(e)})?
+        .map_err(|e| -> Box<dyn std::error::Error + Send> { Box::new(e) })?
         .json()
         .await
-        .map_err(|e|-> Box<dyn std::error::Error + Send> {Box::new(e)})?;
-
+        .map_err(|e| -> Box<dyn std::error::Error + Send> { Box::new(e) })?;
 
     // Send Response
     Ok(res.choices[0].message.content.clone())
-
-
 }
 
-
 #[cfg(test)]
-mod tests{
+mod tests {
     use super::*;
 
     #[tokio::test]
-    async fn tests_call_to_openai(){
+    async fn tests_call_to_openai() {
         let message: Message = Message {
             role: "user".to_string(),
-            content: "Hi there, this is a test. Give me a short response".to_string()
+            content: "Hi there, this is a test. Give me a short response".to_string(),
         };
 
-        let messages: Vec<Message> = vec!(message);
+        let messages: Vec<Message> = vec![message];
         let res: Result<String, Box<dyn std::error::Error + Send>> = call_gpt(messages).await;
         // if let Ok(res_str) = res{
         //     dbg!(res_str)
@@ -99,12 +97,12 @@ mod tests{
         // }else{
         //     assert!(false)
         // }
-        match res{
-            Ok(res_str) =>{
+        match res {
+            Ok(res_str) => {
                 dbg!(res_str);
                 assert!(true);
-            },
-            Err(_) =>{
+            }
+            Err(_) => {
                 assert!(false);
             }
         }
